@@ -1,0 +1,31 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { ANTHROPIC_MODELS, DEFAULT_ANTHROPIC_MODEL, getAnthropicModel, setAnthropicModel } from './storage'
+
+beforeEach(() => {
+  const store = new Map<string, string>()
+  vi.stubGlobal('localStorage', {
+    getItem: (k: string) => store.get(k) ?? null,
+    setItem: (k: string, v: string) => void store.set(k, v),
+    removeItem: (k: string) => void store.delete(k),
+  })
+})
+
+afterEach(() => vi.unstubAllGlobals())
+
+describe('getAnthropicModel', () => {
+  it('defaults to Sonnet 5.5 when nothing is saved', () => {
+    expect(DEFAULT_ANTHROPIC_MODEL).toBe('claude-sonnet-5-5')
+    expect(getAnthropicModel()).toBe('claude-sonnet-5-5')
+  })
+
+  it('keeps a saved model that is still in the list', () => {
+    setAnthropicModel('claude-opus-4-8')
+    expect(getAnthropicModel()).toBe('claude-opus-4-8')
+  })
+
+  it('upgrades a browser that saved the previous Sonnet to the current default', () => {
+    setAnthropicModel('claude-sonnet-5')
+    expect(ANTHROPIC_MODELS).not.toContain('claude-sonnet-5')
+    expect(getAnthropicModel()).toBe('claude-sonnet-5-5')
+  })
+})

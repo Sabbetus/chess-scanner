@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import {
+  ANTHROPIC_MODELS,
   clearAllData,
   getAnthropicApiKey,
   getAnthropicModel,
@@ -12,8 +13,6 @@ import {
 interface Props {
   onClose: () => void
 }
-
-const MODELS = ['claude-sonnet-5', 'claude-opus-4-8', 'claude-haiku-4-5-20251001']
 
 export function Settings({ onClose }: Props) {
   const [apiKey, setApiKeyState] = useState(getAnthropicApiKey())
@@ -58,7 +57,7 @@ export function Settings({ onClose }: Props) {
         <label>
           Model
           <select value={model} onChange={(e) => setModelState(e.target.value)}>
-            {MODELS.map((m) => (
+            {ANTHROPIC_MODELS.map((m) => (
               <option key={m} value={m}>{m}</option>
             ))}
           </select>

@@ -18,8 +18,14 @@ export function setAnthropicApiKey(key: string): void {
   else localStorage.removeItem(KEYS.anthropicApiKey)
 }
 
+export const ANTHROPIC_MODELS = ['claude-sonnet-5-5', 'claude-opus-4-8', 'claude-haiku-4-5-20251001']
+export const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5-5'
+
 export function getAnthropicModel(): string {
-  return localStorage.getItem(KEYS.anthropicModel) ?? 'claude-sonnet-5'
+  const stored = localStorage.getItem(KEYS.anthropicModel)
+  // A saved model that's since been dropped from the list (e.g. the previous Sonnet) falls back
+  // to the current default, so upgrading the app also upgrades browsers that saved the old one.
+  return stored && ANTHROPIC_MODELS.includes(stored) ? stored : DEFAULT_ANTHROPIC_MODEL
 }
 
 export function setAnthropicModel(model: string): void {
