@@ -161,8 +161,23 @@ button.danger {
   border-color: var(--danger);
 }
 
+/* The move the board is currently showing. Deliberately loud: the old subtle tint was invisible. */
 .move-cell.current {
-  background: var(--code-bg);
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+/* A flagged-illegal move that is also the current one stays red rather than turning purple. */
+.move-cell.invalid.current {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.move-row.has-current .move-num {
+  color: var(--accent);
+  font-weight: 700;
 }
 
 .move-cell.editing {

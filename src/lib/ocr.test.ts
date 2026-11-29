@@ -71,6 +71,34 @@ describe('transcribeScoresheet (streamed)', () => {
     expect(requestBody.system).not.toContain('handwriting')
   })
 
+  it('reads ratings from the response and keeps only the digits', async () => {
+    // A bare number, stray text, and an absent field: all should come out as digit strings.
+    const json = '{"white":"A","black":"B","whiteElo":1947,"blackElo":"Elo 1722","moves":["e4"]}'
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      sseResponse([{ type: 'content_block_delta', delta: { type: 'text_delta', text: json } }]),
+    ))
+    const result = await transcribeScoresheet([{ base64: 'aGk=', mediaType: 'image/jpeg' }], 'test-key', 'test-model')
+    expect(result.whiteElo).toBe('1947')
+    expect(result.blackElo).toBe('1722')
+
+    vi.stubGlobal('fetch', vi.fn(async () =>
+      sseResponse([{ type: 'content_block_delta', delta: { type: 'text_delta', text: '{"moves":["e4"]}' } }]),
+    ))
+    const noRatings = await transcribeScoresheet([{ base64: 'aGk=', mediaType: 'image/jpeg' }], 'test-key', 'test-model')
+    expect(noRatings.whiteElo).toBe('')
+    expect(noRatings.blackElo).toBe('')
+  })
+
+  it('asks the model for ratings in the system prompt', async () => {
+    let capturedBody = ''
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      capturedBody = init.body as string
+      return sseResponse([{ type: 'content_block_delta', delta: { type: 'text_delta', text: '{"moves":["e4"]}' } }])
+    }))
+    await transcribeScoresheet([{ base64: 'aGk=', mediaType: 'image/jpeg' }], 'test-key', 'test-model')
+    expect(JSON.parse(capturedBody).system).toContain('whiteElo')
+  })
+
   it('surfaces max_tokens truncation as a clear error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () =>
       sseResponse([

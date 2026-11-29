@@ -33,7 +33,7 @@ function loadSessionState(): SessionState | null {
 }
 
 const EMPTY_METADATA: GameMetadata = {
-  event: '', site: '', date: '', round: '', white: '', black: '', result: '*',
+  event: '', site: '', date: '', round: '', white: '', black: '', whiteElo: '', blackElo: '', result: '*',
 }
 
 export default function App() {
@@ -42,7 +42,9 @@ export default function App() {
   const [scanProgress, setScanProgress] = useState<ScanProgress>({ stage: 'uploading', moveCount: 0 })
   const [scanError, setScanError] = useState<string | null>(null)
   const [sanMoves, setSanMoves] = useState<string[]>(() => loadSessionState()?.sanMoves ?? [])
-  const [metadata, setMetadata] = useState<GameMetadata>(() => loadSessionState()?.metadata ?? EMPTY_METADATA)
+  // Merge over the empty defaults so a session saved before a field existed (e.g. the Elo fields)
+  // doesn't restore with that field undefined.
+  const [metadata, setMetadata] = useState<GameMetadata>(() => ({ ...EMPTY_METADATA, ...loadSessionState()?.metadata }))
   const [step, setStep] = useState<Step>(() => loadSessionState()?.step ?? 'capture')
   const [showSettings, setShowSettings] = useState(false)
   const [lichessError, setLichessError] = useState<string | null>(null)
@@ -80,7 +82,8 @@ export default function App() {
       setSanMoves(result.moves)
       setMetadata({
         event: result.event, site: result.site, date: result.date, round: result.round,
-        white: result.white, black: result.black, result: result.result,
+        white: result.white, black: result.black,
+        whiteElo: result.whiteElo, blackElo: result.blackElo, result: result.result,
       })
       setStep('review')
     } catch (e) {

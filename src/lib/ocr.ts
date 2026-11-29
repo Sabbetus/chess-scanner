@@ -8,6 +8,9 @@ export interface OcrResult {
   round: string
   white: string
   black: string
+  /** Digits only, "" when the sheet has no rating for that player */
+  whiteElo: string
+  blackElo: string
   result: string
   /** SAN moves in order, White's 1st move first, alternating W/B */
   moves: string[]
@@ -18,14 +21,15 @@ The scoresheet uses English algebraic notation (K, Q, R, B, N for pieces, no let
 Read every move in order, left column then right column (or however the columns are laid out), alternating White then Black.
 Preserve check (+), checkmate (#), captures (x), promotions (=Q etc.), and castling (O-O, O-O-O) exactly as written.
 If a move is illegible or missing, put your best guess but do not invent moves that aren't there — use "?" for a move you truly cannot read.
-Also read any header fields on the sheet (event, site/location, date, round, white player, black player, result).
+Also read any header fields on the sheet (event, site/location, date, round, white player, black player, each player's rating or "Elo", result).
 Respond with ONLY a JSON object matching this TypeScript type, no prose, no markdown fences:
 {
   "event": string, "site": string, "date": string, "round": string,
-  "white": string, "black": string, "result": string,
+  "white": string, "black": string, "whiteElo": string, "blackElo": string, "result": string,
   "moves": string[]
 }
 Use "" for any header field you cannot find. Use "*" for result if unknown.
+whiteElo and blackElo are each player's rating as digits only (e.g. "1947"); use "" if the sheet shows no rating for that player.
 Output compact, minified JSON on as few lines as possible — no indentation, no line breaks between array
 elements. This matters: a long game's move list must fit comfortably within the output budget.`
 
@@ -195,6 +199,11 @@ async function fetchWithRetry(
   throw lastError ?? new Error('Anthropic API request failed.')
 }
 
+/** The model may return a number or add stray text ("Elo 1947"); keep only the digits. */
+function cleanElo(value: unknown): string {
+  return String(value ?? '').replace(/\D/g, '')
+}
+
 function parseOcrJson(text: string): OcrResult {
   const jsonMatch = text.match(/\{[\s\S]*\}/)
   if (!jsonMatch) throw new Error('Model did not return JSON. Raw response: ' + text.slice(0, 300))
@@ -212,6 +221,8 @@ function parseOcrJson(text: string): OcrResult {
     round: p.round ?? '',
     white: p.white ?? '',
     black: p.black ?? '',
+    whiteElo: cleanElo(p.whiteElo),
+    blackElo: cleanElo(p.blackElo),
     result: p.result ?? '*',
     moves: Array.isArray(p.moves) ? p.moves.map((m) => String(m)) : [],
   }

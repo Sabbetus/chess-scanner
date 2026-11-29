@@ -5,6 +5,7 @@
   --border: #e5e4e7;
   --code-bg: #f4f3ec;
   --accent: #aa3bff;
+  --on-accent: #fff;
   --danger: #c0392b;
 
   --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
@@ -28,6 +29,7 @@
     --border: #2e303a;
     --code-bg: #1f2028;
     --accent: #c084fc;
+    --on-accent: #16171d;
     --danger: #e57373;
   }
 }

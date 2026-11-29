@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { GameMetadata } from '../lib/pgn'
-import { buildPgn } from '../lib/pgn'
+import { buildPgn, chapterName } from '../lib/pgn'
 import * as lichess from '../lib/lichess'
 import type { Study } from '../lib/lichess'
 import type { LichessAuth } from '../lib/storage'
@@ -41,8 +41,7 @@ export function ExportPanel({ legalMoves, metadata, onMetadataChange, allMovesVa
     setStatus(null)
     setChapterUrl(null)
     try {
-      const chapterName = `${metadata.white || '?'} - ${metadata.black || '?'} | ${formatResult(metadata.result)}`
-      const url = await lichess.importPgnToStudy(auth, selectedStudy, pgn, chapterName)
+      const url = await lichess.importPgnToStudy(auth, selectedStudy, pgn, chapterName(metadata))
       setStatus('Imported into lichess study ✓')
       setChapterUrl(url)
     } catch (e) {
@@ -88,7 +87,23 @@ export function ExportPanel({ legalMoves, metadata, onMetadataChange, allMovesVa
           White <input value={metadata.white} onChange={(e) => updateField('white', e.target.value)} />
         </label>
         <label>
+          White Elo
+          <input
+            value={metadata.whiteElo}
+            inputMode="numeric"
+            onChange={(e) => updateField('whiteElo', e.target.value.replace(/\D/g, ''))}
+          />
+        </label>
+        <label>
           Black <input value={metadata.black} onChange={(e) => updateField('black', e.target.value)} />
+        </label>
+        <label>
+          Black Elo
+          <input
+            value={metadata.blackElo}
+            inputMode="numeric"
+            onChange={(e) => updateField('blackElo', e.target.value.replace(/\D/g, ''))}
+          />
         </label>
         <label>
           Result
@@ -150,10 +165,4 @@ export function ExportPanel({ legalMoves, metadata, onMetadataChange, allMovesVa
       )}
     </div>
   )
-}
-
-/** Chapter-name result format: comma as decimal separator, e.g. "1/2-1/2" -> "0,5-0,5". */
-function formatResult(result: string): string {
-  if (result === '1/2-1/2') return '0,5-0,5'
-  return result
 }

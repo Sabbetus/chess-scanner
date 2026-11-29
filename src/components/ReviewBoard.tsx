@@ -1,5 +1,5 @@
 import { Chessboard } from 'react-chessboard'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ValidatedMove } from '../lib/validate'
 import { suggestLegalMoves } from '../lib/validate'
 
@@ -70,7 +70,7 @@ export function ReviewBoard({ moves, finalFen, firstErrorIndex, onCorrect, onDel
       <div className="move-list-col">
         <ol className="move-list">
           {chunk(moves, 2).map((pair, moveNum) => (
-            <li key={moveNum} className="move-row">
+            <li key={moveNum} className={`move-row ${pair.some((m) => m.index === currentIndex) ? 'has-current' : ''}`}>
               <span className="move-num">{moveNum + 1}.</span>
               {pair.map((m) => (
                 <MoveCell
@@ -130,9 +130,18 @@ function MoveCell({
     [editing, move.san, move.legalMoves],
   )
 
+  // Keep the current move visible while stepping through a long list. Skipped on first mount so
+  // opening the review step doesn't scroll the page away from the board.
+  const cellRef = useRef<HTMLSpanElement>(null)
+  const mounted = useRef(false)
+  useEffect(() => {
+    if (mounted.current && isCurrent) cellRef.current?.scrollIntoView({ block: 'nearest' })
+    mounted.current = true
+  }, [isCurrent])
+
   if (editing) {
     return (
-      <span className="move-cell editing">
+      <span ref={cellRef} className={`move-cell editing ${isCurrent ? 'current' : ''}`}>
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -170,6 +179,7 @@ function MoveCell({
 
   return (
     <span
+      ref={cellRef}
       className={`move-cell ${move.ok ? '' : 'invalid'} ${isCurrent ? 'current' : ''}`}
       onClick={onSelect}
       onDoubleClick={() => {
