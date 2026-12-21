@@ -13,9 +13,9 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals())
 
 describe('getAnthropicModel', () => {
-  it('defaults to Sonnet 5.5 when nothing is saved', () => {
-    expect(DEFAULT_ANTHROPIC_MODEL).toBe('claude-sonnet-5-5')
-    expect(getAnthropicModel()).toBe('claude-sonnet-5-5')
+  it('defaults to Sonnet 5.6 when nothing is saved', () => {
+    expect(DEFAULT_ANTHROPIC_MODEL).toBe('claude-sonnet-5-6')
+    expect(getAnthropicModel()).toBe('claude-sonnet-5-6')
   })
 
   it('keeps a saved model that is still in the list', () => {
@@ -24,8 +24,8 @@ describe('getAnthropicModel', () => {
   })
 
   it('upgrades a browser that saved the previous Sonnet to the current default', () => {
-    setAnthropicModel('claude-sonnet-5')
-    expect(ANTHROPIC_MODELS).not.toContain('claude-sonnet-5')
-    expect(getAnthropicModel()).toBe('claude-sonnet-5-5')
+    setAnthropicModel('claude-sonnet-5-5')
+    expect(ANTHROPIC_MODELS).not.toContain('claude-sonnet-5-5')
+    expect(getAnthropicModel()).toBe('claude-sonnet-5-6')
   })
 })

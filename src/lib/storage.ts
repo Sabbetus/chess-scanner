@@ -18,8 +18,8 @@ export function setAnthropicApiKey(key: string): void {
   else localStorage.removeItem(KEYS.anthropicApiKey)
 }
 
-export const ANTHROPIC_MODELS = ['claude-sonnet-5-5', 'claude-opus-4-8', 'claude-haiku-4-5-20251001']
-export const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5-5'
+export const ANTHROPIC_MODELS = ['claude-sonnet-5-6', 'claude-opus-4-8', 'claude-haiku-4-5-20251001']
+export const DEFAULT_ANTHROPIC_MODEL = 'claude-sonnet-5-6'
 
 export function getAnthropicModel(): string {
   const stored = localStorage.getItem(KEYS.anthropicModel)
