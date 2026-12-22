@@ -2,10 +2,14 @@ import { useState } from 'react'
 import {
   ANTHROPIC_MODELS,
   clearAllData,
+  EFFORT_LEVELS,
+  getAnthropicEffort,
   getAnthropicApiKey,
   getAnthropicModel,
   getHandwritingNotes,
   setAnthropicApiKey,
+  setAnthropicEffort,
+  type Effort,
   setAnthropicModel,
   setHandwritingNotes,
 } from '../lib/storage'
@@ -17,11 +21,13 @@ interface Props {
 export function Settings({ onClose }: Props) {
   const [apiKey, setApiKeyState] = useState(getAnthropicApiKey())
   const [model, setModelState] = useState(getAnthropicModel())
+  const [effort, setEffortState] = useState(getAnthropicEffort())
   const [handwritingNotes, setHandwritingNotesState] = useState(getHandwritingNotes())
 
   function save() {
     setAnthropicApiKey(apiKey.trim())
     setAnthropicModel(model)
+    setAnthropicEffort(effort)
     setHandwritingNotes(handwritingNotes.trim())
     onClose()
   }
@@ -62,6 +68,18 @@ export function Settings({ onClose }: Props) {
             ))}
           </select>
         </label>
+
+        <label>
+          Effort
+          <select value={effort} onChange={(e) => setEffortState(e.target.value as Effort)}>
+            {EFFORT_LEVELS.map((level) => (
+              <option key={level} value={level}>{level}</option>
+            ))}
+          </select>
+        </label>
+        <p className="hint">
+          Lower is faster and cheaper; higher may read messy handwriting better. Not used by Haiku.
+        </p>
 
         <label>
           Handwriting notes

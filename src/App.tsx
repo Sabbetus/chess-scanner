@@ -6,7 +6,7 @@ import { Settings } from './components/Settings'
 import { transcribeScoresheet, type ScanProgress } from './lib/ocr'
 import { applyCorrection, validateMoves } from './lib/validate'
 import type { GameMetadata } from './lib/pgn'
-import { getAnthropicApiKey, getAnthropicModel, getHandwritingNotes } from './lib/storage'
+import { getAnthropicApiKey, getAnthropicEffort, getAnthropicModel, getHandwritingNotes } from './lib/storage'
 import { completeLoginIfRedirected } from './lib/lichess'
 import './App.css'
 
@@ -78,6 +78,7 @@ export default function App() {
         model,
         setScanProgress,
         handwritingNotes,
+        getAnthropicEffort(),
       )
       setSanMoves(result.moves)
       setMetadata({

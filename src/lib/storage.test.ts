@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ANTHROPIC_MODELS, DEFAULT_ANTHROPIC_MODEL, getAnthropicModel, setAnthropicModel } from './storage'
+import { ANTHROPIC_MODELS, DEFAULT_ANTHROPIC_MODEL, getAnthropicEffort, getAnthropicModel, setAnthropicEffort, setAnthropicModel } from './storage'
 
 beforeEach(() => {
   const store = new Map<string, string>()
@@ -27,5 +27,13 @@ describe('getAnthropicModel', () => {
     setAnthropicModel('claude-sonnet-5-5')
     expect(ANTHROPIC_MODELS).not.toContain('claude-sonnet-5-5')
     expect(getAnthropicModel()).toBe('claude-sonnet-5-6')
+  })
+})
+
+describe('getAnthropicEffort', () => {
+  it('defaults to low and remembers a saved level', () => {
+    expect(getAnthropicEffort()).toBe('low')
+    setAnthropicEffort('medium')
+    expect(getAnthropicEffort()).toBe('medium')
   })
 })

@@ -4,6 +4,7 @@
 const KEYS = {
   anthropicApiKey: 'chess-scanner:anthropic-api-key',
   anthropicModel: 'chess-scanner:anthropic-model',
+  anthropicEffort: 'chess-scanner:anthropic-effort',
   handwritingNotes: 'chess-scanner:handwriting-notes',
   lichessToken: 'chess-scanner:lichess-token',
   lichessUsername: 'chess-scanner:lichess-username',
@@ -30,6 +31,18 @@ export function getAnthropicModel(): string {
 
 export function setAnthropicModel(model: string): void {
   localStorage.setItem(KEYS.anthropicModel, model)
+}
+
+export const EFFORT_LEVELS = ['low', 'medium', 'high'] as const
+export type Effort = (typeof EFFORT_LEVELS)[number]
+
+export function getAnthropicEffort(): Effort {
+  const stored = localStorage.getItem(KEYS.anthropicEffort) as Effort | null
+  return stored && EFFORT_LEVELS.includes(stored) ? stored : 'low'
+}
+
+export function setAnthropicEffort(effort: Effort): void {
+  localStorage.setItem(KEYS.anthropicEffort, effort)
 }
 
 export function getHandwritingNotes(): string {

@@ -99,6 +99,23 @@ describe('transcribeScoresheet (streamed)', () => {
     expect(JSON.parse(capturedBody).system).toContain('whiteElo')
   })
 
+  it('sends effort (low by default), but not to Haiku, which rejects it', async () => {
+    const bodies: any[] = []
+    vi.stubGlobal('fetch', vi.fn(async (_url: string, init: RequestInit) => {
+      bodies.push(JSON.parse(init.body as string))
+      return sseResponse([{ type: 'content_block_delta', delta: { type: 'text_delta', text: '{"moves":["e4"]}' } }])
+    }))
+    const images = [{ base64: 'aGk=', mediaType: 'image/jpeg' }]
+
+    await transcribeScoresheet(images, 'k', 'claude-sonnet-5-6')
+    await transcribeScoresheet(images, 'k', 'claude-sonnet-5-6', undefined, undefined, 'high')
+    await transcribeScoresheet(images, 'k', 'claude-haiku-4-5-20251001', undefined, undefined, 'high')
+
+    expect(bodies[0].output_config).toEqual({ effort: 'low' })
+    expect(bodies[1].output_config).toEqual({ effort: 'high' })
+    expect(bodies[2]).not.toHaveProperty('output_config')
+  })
+
   it('surfaces max_tokens truncation as a clear error', async () => {
     vi.stubGlobal('fetch', vi.fn(async () =>
       sseResponse([

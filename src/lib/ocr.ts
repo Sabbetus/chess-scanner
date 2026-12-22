@@ -49,6 +49,7 @@ export async function transcribeScoresheet(
   model: string,
   onProgress?: (progress: ScanProgress) => void,
   handwritingNotes?: string,
+  effort: 'low' | 'medium' | 'high' = 'low',
 ): Promise<OcrResult> {
   if (!apiKey) throw new Error('No Anthropic API key set. Add one in Settings.')
   if (images.length === 0) throw new Error('No images to transcribe.')
@@ -70,7 +71,10 @@ export async function transcribeScoresheet(
 
   const requestBody = JSON.stringify({
     model,
-    max_tokens: 8192,
+    // Thinking counts toward max_tokens, so leave room for it on top of the move list.
+    max_tokens: 16000,
+    // Haiku 4.5 rejects the effort parameter.
+    ...(model.startsWith('claude-haiku') ? {} : { output_config: { effort } }),
     stream: true,
     system,
     messages: [{ role: 'user', content }],
